@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 text-dark fw-bold">{{ title }}</h2>
+</div>
+
+<!-- Header cards -->
+<div class="row mb-5">
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Tổng số nhân viên</h6>
+        <h3 class="value fw-bold text-primary display-6">{{ total_employees }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Tuổi trung bình</h6>
+        <h3 class="value fw-bold text-warning display-6">{{ avg_age }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Nhân viên tư vấn nhiều nhất</h6>
+        <h3 class="value fw-bold text-success display-6">{{ top_employee_name }}</h3>
+        <small class="text-muted">{{ top_employee_count }} lượt tư vấn</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="mb-4">
+
+<!-- Biểu đồ 4 chart: 2 hàng, mỗi hàng 2 chart -->
+<div class="row mb-4">
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">Phân bố tuổi nhân viên</div>
+      <div class="card-body">
+        <div id="chart-employee-age" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">Top 5 nhân viên tư vấn</div>
+      <div class="card-body">
+        <div id="chart-employee-consultation" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">Số lượng nhân viên theo thành phố</div>
+      <div class="card-body">
+        <div id="chart-employee-city" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">Mối tương quan giữa tuổi và số lượt tư vấn</div>
+      <div class="card-body">
+        <div id="chart-employee-age-vs-consultation" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip" style="
+  position:absolute;pointer-events:none;background:#111;color:#fff;
+  padding:6px 8px;border-radius:6px;font-size:12px;opacity:0;
+  transition:opacity .15s;">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="{% static 'js/employee/employee_agee_chart.js' %}?v={{ now|date:'U' }}"></script>
+<script src="{% static 'js/employee/employee_chart.js' %}"></script>
+<script src="{% static 'js/employee/employee_city_chart.js' %}"></script>
+<script src="{% static 'js/employee/employee_scatter.js' %}?v={{ now|date:'U' }}"></script>
+
+<script>
+// Chart 1: Age distribution
+renderEmployeeAgeChart({
+    apiUrl: "{% url 'employee_age_distribution' %}",
+    mountId: "chart-employee-age",
+    width: document.getElementById('chart-employee-age').clientWidth,
+    height: 400
+});
+
+// Chart 2: Top consultation
+renderEmployeeConsultationChart({
+    apiUrl: "{% url 'employee_summary' %}",
+    mountId: "chart-employee-consultation",
+    width: document.getElementById('chart-employee-consultation').clientWidth,
+    height: 400
+});
+
+// Chart 3: Employee city
+renderEmployeeCityChart({
+    apiUrl: "{% url 'employee_city_distribution' %}",
+    mountId: "chart-employee-city",
+    width: document.getElementById('chart-employee-city').clientWidth,
+    height: 400
+});
+
+// Chart 4: Scatter tuổi vs số lượt tư vấn
+renderEmployeeAgeVsConsultationChart({
+    apiUrl: "{% url 'age_vs_consultation' %}",
+    mountId: "chart-employee-age-vs-consultation",
+    width: document.getElementById('chart-employee-age-vs-consultation').clientWidth,
+    height: 400
+});
+</script>
+{% endblock %}

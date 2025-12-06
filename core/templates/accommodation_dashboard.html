@@ -1,0 +1,168 @@
+{# templates/accommodation_dashboard.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 text-dark fw-bold">{{ title }}</h2>
+</div>
+
+<!-- Header cards -->
+<div class="row mb-5">
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">TRUNG BÌNH GIÁ PHÒNG 1 ĐÊM</h6>
+<h3 class="value fw-bold text-success display-6">
+  <span id="acc-avg-price">
+    {{ avg_price|floatformat:0 }}
+  </span>
+</h3>
+        <small class="text-muted">Đơn vị: {{ currency|default:"VND" }}</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">TỶ LỆ % ĐÁNH GIÁ TÍCH CỰC</h6>
+<h3 class="value fw-bold text-success display-6">
+  <span id="acc-pos-rate">
+    {{ positive_rate_percent|floatformat:2 }} %
+  </span>
+</h3>
+<small class="text-muted">
+  Tổng đánh giá:
+  <span id="acc-total-all">{{ totals.all }}</span>
+  (<span id="acc-total-pos">{{ totals.positive }}</span> tích cực /
+   <span id="acc-total-neg">{{ totals.negative }}</span> tiêu cực)
+</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">TRUNG BÌNH ĐIỂM ĐÁNH GIÁ</h6>
+<h3 class="value fw-bold text-success display-6">
+  <span id="acc-avg-score">
+    {{ avg_score|floatformat:2 }}
+  </span>
+</h3>
+        <small class="text-muted">Thang điểm 0 - 10</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="mb-4">
+
+<!-- Hàng 1: Scatter + bar so sánh city -->
+<div class="row mb-4">
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Top 10 khách sạn giá rẻ nhưng điểm đánh giá cao
+      </div>
+      <div class="card-body">
+        <div id="chart-accommodation-scatter" style="width:100%; height:420px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Tỉ lệ giá trung bình / điểm đánh giá trung bình theo thành phố
+      </div>
+      <div class="card-body">
+        <div id="chart-accommodation-city-avgs" style="width:100%; height:420px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hàng 2: Sentiment city + negative country map -->
+<div class="row mb-4">
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Tỉ lệ đánh giá tích cực / tiêu cực theo thành phố
+      </div>
+      <div class="card-body">
+        <div id="chart-accommodation-city-sentiment" style="width:100%; height:420px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Phân bố đánh giá tiêu cực theo quốc gia
+      </div>
+      <div class="card-body">
+        <div id="chart-accommodation-country-negative" style="width:100%; height:420px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tooltip dùng chung cho tất cả chart -->
+<div id="tooltip" style="
+  position:absolute;pointer-events:none;background:#111;color:#fff;
+  padding:6px 8px;border-radius:6px;font-size:12px;opacity:0;
+  transition:opacity .15s; z-index:9999;">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+
+<script src="{% static 'js/acommodation_chart/accommodation_kpis.js' %}"></script>
+<script src="{% static 'js/acommodation_chart/accommodation_top10_scatter.js' %}"></script>
+<script src="{% static 'js/acommodation_chart/accommodation_city_avgs_chart.js' %}"></script>
+<script src="{% static 'js/acommodation_chart/accommodation_city_sentiment_chart.js' %}"></script>
+<script src="{% static 'js/acommodation_chart/accommodation_country_negative_map.js' %}"></script>
+
+<script>
+      // 1) KPIs
+    renderAccommodationKPIs({
+      apiUrl: "/api/analytics/accommodation/kpis/",
+      mountId: "acc-kpis"
+    });
+  // Chart 1: scatter
+  renderAccommodationTop10Scatter({
+    apiUrl: "{% url 'accommodation_top10_scatter' %}",
+    mountId: "chart-accommodation-scatter",
+    width: document.getElementById('chart-accommodation-scatter').clientWidth,
+    height: 420
+  });
+
+  // Chart 2: city avg price & score
+  renderAccommodationCityAvgsChart({
+    apiUrl: "{% url 'accommodation_city_avgs' %}",
+    mountId: "chart-accommodation-city-avgs",
+    width: document.getElementById('chart-accommodation-city-avgs').clientWidth,
+    height: 420
+  });
+
+  // Chart 3: city sentiment combo
+  renderAccommodationCitySentimentChart({
+    apiUrl: "{% url 'accommodation_city_sentiment' %}",
+    mountId: "chart-accommodation-city-sentiment",
+    width: document.getElementById('chart-accommodation-city-sentiment').clientWidth,
+    height: 420
+  });
+
+  // Chart 4: map negative reviews by country
+  renderAccommodationCountryNegativeMap({
+    apiUrl: "{% url 'accommodation_country_negative' %}",
+    mountId: "chart-accommodation-country-negative",
+    width: document.getElementById('chart-accommodation-country-negative').clientWidth,
+    height: 420
+  });
+</script>
+{% endblock %}

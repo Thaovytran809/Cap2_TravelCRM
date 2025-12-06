@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 text-dark fw-bold">{{ title }}</h2>
+  <a class="btn btn-outline-secondary" href="{% url 'tourist_list' %}">Quay lại danh sách</a>
+</div>
+
+<div class="row mb-5">
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Điểm CSAT trung bình</h6>
+        <h3 class="value fw-bold text-success display-6" id="card-satisfaction">0</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Chi tiêu trung bình</h6>
+        <h3 class="value fw-bold text-primary display-6" id="card-cost">0</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Tuổi trung bình</h6>
+        <h3 class="value fw-bold text-warning display-6" id="card-age">0</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="mb-4">
+
+<div class="row g-4"> {% comment %} Hàng 1 của Charts: 3 charts {% endcomment %}
+  {% for i in "123"|make_list %}
+  <div class="col-lg-4 col-md-6 col-sm-12">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title mb-3 fw-semibold text-dark" id="title{{ i }}"></h5>
+        <div id="chart{{ i }}" style="width:100%; height:300px;"></div> {% comment %} Đảm bảo width:100% ở đây {% endcomment %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% comment %} Hàng 2 của Charts: 3 charts {% endcomment %}
+  {% for i in "456"|make_list %}
+  <div class="col-lg-4 col-md-6 col-sm-12">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title mb-3 fw-semibold text-dark" id="title{{ i }}"></h5>
+        <div id="chart{{ i }}" style="width:100%; height:300px;"></div> {% comment %} Đảm bảo width:100% ở đây {% endcomment %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div id="tooltip" style="
+  position:absolute;pointer-events:none;background:#111;color:#fff;
+  padding:6px 8px;border-radius:6px;font-size:12px;opacity:0;
+  transition:opacity .15s;">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<script src="{% static 'js\user\traveler_type.js' %}"></script>
+<script src="{% static 'js\user\traveler_agee_chart.js' %}"></script>
+<script src="{% static 'js\user\accommodation_preferences_chart.js' %}"></script>
+<script src="{% static 'js\user\mode_of_travel_chart.js' %}"></script>
+<script src="{% static 'js\user\site_name_chart.js' %}"></script>
+<script src="{% static 'js\user\destination_preferences_chart.js' %}"></script>
+<script src="{% static 'js\user\tourist_summary.js' %}"></script>
+
+<script>
+const chartConfigs = [
+  { fn: renderTravelerTypeChart, api: "{% url 'traveler_type_counts' %}", id: "chart1", title: "Chi tiêu theo nhóm khách hàng" },
+  { fn: renderTravelerAgeChart, api: "{% url 'traveler_age_distribution' %}", id: "chart2", title: "Phân bố độ tuổi khách hàng" },
+  { fn: renderAccommodationPreferencesChart, api: "{% url 'accommodation_preferences_distribution' %}", id: "chart3", title: "Sở thích chỗ ở" },
+  { fn: renderModeOfTravelChart, api: "{% url 'mode_of_travel_distribution' %}", id: "chart4", title: "Phương tiện di chuyển" },
+  { fn: renderSiteNameChart, api: "{% url 'site_name_distribution' %}", id: "chart5", title: "Địa điểm tham quan" },
+  { fn: renderDestinationPreferencesChart, api: "{% url 'destination_preferences_distribution' %}", id: "chart6", title: "Destination Preferences" },
+];
+
+chartConfigs.forEach(c => {
+  document.getElementById("title" + c.id.slice(-1)).innerText = c.title;
+  // Lấy width từ container của chart (div id="chartX")
+  const width = document.getElementById(c.id).clientWidth; 
+  const height = 300; 
+  c.fn({ apiUrl: c.api, mountId: c.id, width, height });
+});
+
+renderTouristSummary("{% url 'tourist_summary' %}");
+
+// Thêm sự kiện resize để render lại biểu đồ khi thay đổi kích thước cửa sổ
+window.addEventListener('resize', () => {
+    chartConfigs.forEach(c => {
+        const width = document.getElementById(c.id).clientWidth;
+        const height = 300; 
+        // Có thể cần clear chart cũ trước khi render lại nếu D3 không tự xử lý
+        d3.select("#" + c.id).select("svg").remove(); 
+        c.fn({ apiUrl: c.api, mountId: c.id, width, height });
+    });
+});
+</script>
+{% endblock %}

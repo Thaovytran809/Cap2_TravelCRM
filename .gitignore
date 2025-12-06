@@ -1,0 +1,31 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# --- Django ---
+db.sqlite3
+/media/
+staticfiles/
+exports/
+logs/
+
+# --- Environment & Secrets ---
+venv/
+.env
+*.env
+.env.local
+.env.*
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Build & Cache ---
+*.egg-info/
+*.bak
+*.tmp
+*.swp

@@ -1,0 +1,177 @@
+{# templates/destination_dashboard.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 text-dark fw-bold">{{ title }}</h2>
+</div>
+
+<!-- Header cards -->
+<div class="row mb-5">
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">SỐ QUỐC GIA</h6>
+        <h3 class="value fw-bold text-primary display-6">
+  <span id="dest-countries-count">
+    {{ countries_count }}
+  </span>
+</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">SỐ VÙNG/REGION</h6>
+<h3 class="value fw-bold text-primary display-6">
+  <span id="dest-regions-count">
+    {{ regions_count }}
+  </span>
+</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">TỶ LỆ ĐIỂM ĐẾN AN TOÀN</h6>
+<h3 class="value fw-bold text-success display-6">
+  <span id="dest-safe-rate">
+    {{ safe_rate_percent|floatformat:2 }} %
+  </span>
+</h3>
+<small class="text-muted">
+  Trên tổng <span id="dest-total">{{ total_destinations }}</span> điểm đến
+</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="mb-4">
+
+<!-- Hàng 1: map + budget treemap -->
+<div class="row mb-4">
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Phân bố điểm đến theo quốc gia
+      </div>
+      <div class="card-body">
+        <div id="chart-destination-country-map" style="width:100%; height:420px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Phân bố mức chi tiêu (Budget level)
+      </div>
+      <div class="card-body">
+        <div id="chart-destination-budget" style="width:100%; height:420px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hàng 2: donut season + treemap language + bubble food -->
+<div class="row mb-4">
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Mùa du lịch phổ biến
+      </div>
+      <div class="card-body">
+        <div id="chart-destination-season" style="width:100%; height:360px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Ngôn ngữ phổ biến
+      </div>
+      <div class="card-body">
+        <div id="chart-destination-language" style="width:100%; height:360px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-header text-center">
+        Top 10 món ăn nổi tiếng theo quốc gia
+      </div>
+      <div class="card-body">
+        <div id="chart-destination-food" style="width:100%; height:360px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip" style="
+  position:absolute;pointer-events:none;background:#111;color:#fff;
+  padding:6px 8px;border-radius:6px;font-size:12px;opacity:0;
+  transition:opacity .15s; z-index:9999;">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+
+<script src="{% static 'js/destination_chart/destination_kpis.js' %}"></script>
+<script src="{% static 'js/destination_chart/destination_country_choropleth.js' %}"></script>
+<script src="{% static 'js/destination_chart/destination_budget_treemap.js' %}"></script>
+<script src="{% static 'js/destination_chart/destination_best_season_donut.js' %}"></script>
+<script src="{% static 'js/destination_chart/destination_language_treemap.js' %}"></script>
+<script src="{% static 'js/destination_chart/destination_food_bubbles.js' %}"></script>
+
+<script>
+      // 1) KPIs
+    renderDestinationKPIs({
+      apiUrl: "{% url 'destination_kpis' %}",
+      mountId: "dest-kpis"
+    });
+  renderDestinationCountryChoropleth({
+    apiUrl: "{% url 'destination_country_counts' %}",
+    mountId: "chart-destination-country-map",
+    width: document.getElementById('chart-destination-country-map').clientWidth,
+    height: 420
+  });
+
+  renderDestinationBudgetTreemap({
+    apiUrl: "{% url 'destination_budget_distribution' %}",
+    mountId: "chart-destination-budget",
+    width: document.getElementById('chart-destination-budget').clientWidth,
+    height: 420
+  });
+
+  renderDestinationBestSeasonDonut({
+    apiUrl: "{% url 'destination_best_season' %}",
+    mountId: "chart-destination-season",
+    width: document.getElementById('chart-destination-season').clientWidth,
+    height: 360
+  });
+
+  renderDestinationLanguageTreemap({
+    apiUrl: "{% url 'destination_language_counts' %}",
+    mountId: "chart-destination-language",
+    width: document.getElementById('chart-destination-language').clientWidth,
+    height: 360
+  });
+
+  renderDestinationFoodBubbles({
+    apiUrl: "{% url 'destination_food_top10' %}",
+    mountId: "chart-destination-food",
+    width: document.getElementById('chart-destination-food').clientWidth,
+    height: 360
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">{{ title }}</h3>
+<form method="post" enctype="multipart/form-data" class="card p-3">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">File (CSV/XLSX)</label>
+    {{ form.file }}
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Google Sheets URL</label>
+    {{ form.gsheet_url }}
+    <div class="form-text">Chỉ cần 1 trong 2: File hoặc URL Google Sheets (public/export được).</div>
+  </div>
+  <button class="btn btn-primary">Upload</button>
+</form>
+{% endblock %}

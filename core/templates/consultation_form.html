@@ -1,0 +1,142 @@
+{# templates/consultation_form.html #}
+{% extends "base.html" %}
+{% load form_extras %}
+{% block content %}
+<h3 class="mb-3">Tạo TourConsultation</h3>
+
+<form method="post" class="card p-3" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class="row mb-3">
+    <label for="{{ form.user.id_for_label }}" class="col-md-3 col-form-label">Khách hàng</label>
+    <div class="col-md-9">
+      {{ form.user|add_class:"form-select js-ajax-select" }}
+      {% for e in form.user.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label for="{{ form.emp.id_for_label }}" class="col-md-3 col-form-label">Nhân viên phụ trách (mã NV)</label>
+    <div class="col-md-9">
+      {{ form.emp|add_class:"form-select js-ajax-select" }}
+      {% for e in form.emp.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      <div class="form-text">Có thể để trống nếu chưa gán nhân viên.</div>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label for="{{ form.des.id_for_label }}" class="col-md-3 col-form-label">Điểm đến</label>
+    <div class="col-md-9">
+      {{ form.des|add_class:"form-select js-ajax-select" }}
+      {% for e in form.des.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label for="{{ form.hotel.id_for_label }}" class="col-md-3 col-form-label">Khách sạn</label>
+    <div class="col-md-9">
+      {{ form.hotel|add_class:"form-select js-ajax-select" }}
+      {% for e in form.hotel.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label class="col-md-3 col-form-label">{{ form.created_date.label }}</label>
+    <div class="col-md-3">
+      {{ form.created_date }}
+      {% for e in form.created_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <label class="col-md-3 col-form-label">{{ form.travel_start.label }}</label>
+    <div class="col-md-3">
+      {{ form.travel_start }}
+      {% for e in form.travel_start.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label class="col-md-3 col-form-label">{{ form.people_num.label }}</label>
+    <div class="col-md-3">
+      {{ form.people_num }}
+      {% for e in form.people_num.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <label class="col-md-3 col-form-label">{{ form.status.label }}</label>
+    <div class="col-md-3">
+      {{ form.status }}
+      {% for e in form.status.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label class="col-md-3 col-form-label">{{ form.des_requirement.label }}</label>
+    <div class="col-md-9">
+      {{ form.des_requirement }}
+      {% for e in form.des_requirement.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label class="col-md-3 col-form-label">{{ form.expected_budget.label }}</label>
+    <div class="col-md-9">
+      {{ form.expected_budget }}
+      {% for e in form.expected_budget.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <label class="col-md-3 col-form-label">{{ form.hotel_requirement.label }}</label>
+    <div class="col-md-9">
+      {{ form.hotel_requirement }}
+      {% for e in form.hotel_requirement.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-success">Lưu</button>
+    <a class="btn btn-outline-secondary" href="{% url 'chatbot' %}">Mở Chatbot tư vấn</a>
+  </div>
+</form>
+
+{# Select2 CDN #}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+(function() {
+  function makeAjaxSelect($el, url) {
+    $el.select2({
+      width: '100%',
+      ajax: {
+        url: url,
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+          return { q: params.term || '' };
+        },
+        processResults: function (data) {
+          return { results: data.results || [] };
+        },
+        cache: true
+      },
+      minimumInputLength: 1,
+      placeholder: 'Gõ để tìm...',
+      allowClear: true
+    });
+  }
+
+  // Gán URL tương ứng cho từng field
+  makeAjaxSelect($('#id_user'),  '{% url "api_search_tourists" %}');
+  makeAjaxSelect($('#id_emp'),   '{% url "api_search_employees" %}');
+  makeAjaxSelect($('#id_des'),   '{% url "api_search_destinations" %}');
+  makeAjaxSelect($('#id_hotel'), '{% url "api_search_hotels" %}');
+})();
+</script>
+{% endblock %}

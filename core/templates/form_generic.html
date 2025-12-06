@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3 class="mb-3">{{ title }}</h3>
+
+<form method="post" class="card p-3" novalidate>
+  {% csrf_token %}
+
+  {# ========== TẠO TOURIST ========== #}
+  {% if title == "Tạo Tourist" %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <!-- Họ tên -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.name.label }}</label>
+      <div class="col-md-9">
+        {{ form.name }}
+        {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Quốc gia -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.country.label }}</label>
+      <div class="col-md-9">
+        {{ form.country }}
+        {% for e in form.country.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Độ tuổi + Giới tính -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.age.label }}</label>
+      <div class="col-md-3">
+        {{ form.age }}
+        {% for e in form.age.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.gender.label }}</label>
+      <div class="col-md-3">
+        {{ form.gender }}
+        {% for e in form.gender.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Nơi muốn đến -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.destination_preferences.label }}</label>
+      <div class="col-md-9">
+        {{ form.destination_preferences }}
+        {% for e in form.destination_preferences.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Phương tiện + Nhóm khách -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.mode_of_travel.label }}</label>
+      <div class="col-md-3">
+        {{ form.mode_of_travel }}
+        {% for e in form.mode_of_travel.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.traveler_type.label }}</label>
+      <div class="col-md-3">
+        {{ form.traveler_type }}
+        {% for e in form.traveler_type.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Sở thích du lịch -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.tour_preferences.label }}</label>
+      <div class="col-md-9">
+        {{ form.tour_preferences }}
+        {% for e in form.tour_preferences.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Ưu tiên chỗ ở -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.accommodation_preferences.label }}</label>
+      <div class="col-md-9">
+        {{ form.accommodation_preferences }}
+        {% for e in form.accommodation_preferences.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Cách lập kế hoạch chuyến đi -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.planning_methods.label }}</label>
+      <div class="col-md-9">
+        {{ form.planning_methods }}
+        {% for e in form.planning_methods.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Ngân sách dự kiến -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.travel_budget.label }}</label>
+      <div class="col-md-9">
+        {{ form.travel_budget }}
+        {% for e in form.travel_budget.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Sở thích cá nhân -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.interests.label }}</label>
+      <div class="col-md-9">
+        {{ form.interests }}
+        {% for e in form.interests.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Tên địa điểm -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.site_name.label }}</label>
+      <div class="col-md-9">
+        {{ form.site_name }}
+        {% for e in form.site_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Địa điểm đã từng đến -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.sites_visited.label }}</label>
+      <div class="col-md-9">
+        {{ form.sites_visited }}
+        {% for e in form.sites_visited.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Thời lượng tour -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.tour_duration.label }}</label>
+      <div class="col-md-9">
+        {{ form.tour_duration }}
+        {% for e in form.tour_duration.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Đánh giá + Mức độ hài lòng -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.tourist_rating.label }}</label>
+      <div class="col-md-3">
+        {{ form.tourist_rating }}
+        {% for e in form.tourist_rating.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.satisfaction.label }}</label>
+      <div class="col-md-3">
+        {{ form.satisfaction }}
+        {% for e in form.satisfaction.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+  {# ========== TẠO ACCOMMODATION ========== #}
+  {% elif title == "Tạo Accommodation" %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <!-- Tên khách sạn -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.hotel_name.label }}</label>
+      <div class="col-md-9">
+        {{ form.hotel_name }}
+        {% for e in form.hotel_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Địa chỉ -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.street.label }}</label>
+      <div class="col-md-9">
+        {{ form.street }}
+        {% for e in form.street.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Thành phố + Quốc gia -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.city.label }}</label>
+      <div class="col-md-3">
+        {{ form.city }}
+        {% for e in form.city.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.country.label }}</label>
+      <div class="col-md-3">
+        {{ form.country }}
+        {% for e in form.country.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Điểm TB + Giá trung bình -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.average_score.label }}</label>
+      <div class="col-md-3">
+        {{ form.average_score }}
+        {% for e in form.average_score.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.price_avg.label }}</label>
+      <div class="col-md-3">
+        {{ form.price_avg }}
+        {% for e in form.price_avg.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Tiền tệ + Tổng review -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.currency.label }}</label>
+      <div class="col-md-3">
+        {{ form.currency }}
+        {% for e in form.currency.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.total_reviews.label }}</label>
+      <div class="col-md-3">
+        {{ form.total_reviews }}
+        {% for e in form.total_reviews.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Review xấu + Review tốt -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.total_negative_reviews.label }}</label>
+      <div class="col-md-3">
+        {{ form.total_negative_reviews }}
+        {% for e in form.total_negative_reviews.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.total_positive_reviews.label }}</label>
+      <div class="col-md-3">
+        {{ form.total_positive_reviews }}
+        {% for e in form.total_positive_reviews.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+  {# ========== TẠO DESTINATION ========== #}
+  {% elif title == "Tạo Destination" %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <!-- Thành phố + Quốc gia -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.city_name.label }}</label>
+      <div class="col-md-3">
+        {{ form.city_name }}
+        {% for e in form.city_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.country.label }}</label>
+      <div class="col-md-3">
+        {{ form.country }}
+        {% for e in form.country.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Vùng + Tiền tệ -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.region.label }}</label>
+      <div class="col-md-3">
+        {{ form.region }}
+        {% for e in form.region.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.currency.label }}</label>
+      <div class="col-md-3">
+        {{ form.currency }}
+        {% for e in form.currency.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Tôn giáo chính + Ngôn ngữ -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.majority_religion.label }}</label>
+      <div class="col-md-3">
+        {{ form.majority_religion }}
+        {% for e in form.majority_religion.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.language.label }}</label>
+      <div class="col-md-3">
+        {{ form.language }}
+        {% for e in form.language.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Mô tả -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.description.label }}</label>
+      <div class="col-md-9">
+        {{ form.description }}
+        {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Ẩm thực nổi tiếng -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.famous_food.label }}</label>
+      <div class="col-md-9">
+        {{ form.famous_food }}
+        {% for e in form.famous_food.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Mức chi phí + Mùa đẹp nhất -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.budget_level.label }}</label>
+      <div class="col-md-3">
+        {{ form.budget_level }}
+        {% for e in form.budget_level.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.best_season.label }}</label>
+      <div class="col-md-3">
+        {{ form.best_season }}
+        {% for e in form.best_season.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Ý nghĩa văn hoá -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.cultural_significance.label }}</label>
+      <div class="col-md-9">
+        {{ form.cultural_significance }}
+        {% for e in form.cultural_significance.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- An toàn -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.safety.label }}</label>
+      <div class="col-md-9">
+        {{ form.safety }}
+        {% for e in form.safety.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+  {# ========== TẠO EMPLOYEE ========== #}
+  {% elif title == "Tạo Employee" %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <!-- Tên nhân viên -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.emp_name.label }}</label>
+      <div class="col-md-9">
+        {{ form.emp_name }}
+        {% for e in form.emp_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.email.label }}</label>
+      <div class="col-md-9">
+        {{ form.email }}
+        {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Ngày sinh + SĐT -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.bod.label }}</label>
+      <div class="col-md-3">
+        {{ form.bod }}
+        {% for e in form.bod.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <label class="col-md-3 col-form-label">{{ form.sđt.label }}</label>
+      <div class="col-md-3">
+        {{ form.sđt }}
+        {% for e in form.sđt.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Địa chỉ -->
+    <div class="row mb-3">
+      <label class="col-md-3 col-form-label">{{ form.address.label }}</label>
+      <div class="col-md-9">
+        {{ form.address }}
+        {% for e in form.address.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+  {# ========== FORM KHÁC: DÙNG MẶC ĐỊNH ========== #}
+  {% else %}
+    {{ form.as_p }}
+  {% endif %}
+
+  <div class="d-flex gap-2">
+    <button class="btn btn-success">Lưu</button>
+    <a class="btn btn-outline-secondary" href="javascript:history.back()">Hủy</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block content %}
+<style>
+  /* Độ rộng cột bằng nội dung */
+  table.table {
+      table-layout: auto !important;
+      width: auto !important;
+      white-space: nowrap; /* không xuống dòng, giữ kích thước nhỏ */
+  }
+
+  /* Header không cho xuống dòng */
+  table.table th {
+      white-space: nowrap;
+  }
+
+  /* Dòng dữ liệu cũng không xuống dòng */
+  table.table td {
+      white-space: nowrap;
+  }
+
+  /* Cho bảng không chiếm full width */
+  .table-responsive {
+      width: auto;
+  }
+</style>
+
+<h3 class="mb-3">{{ title }}</h3>
+
+<div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+
+  {# ======= Nhóm nút theo từng bảng ======= #}
+  {% if title == "Accommodation" %}
+    <a class="btn btn-primary" href="{% url 'upload_accommodation' %}">Upload {{ title }}</a>
+    <a class="btn btn-success" href="{% url 'create_accommodation' %}">Tạo {{ title }}</a>
+    <a class="btn btn-outline-info" href="{% url 'accommodation_dashboard' %}">{{ title }} Chart</a>
+    <div class="btn-group">
+      {% comment %} <a class="btn btn-outline-secondary" href="{% url 'download_export_small' 'accommodation' 'fast' %}">Tải FAST</a> {% endcomment %}
+      <a class="btn btn-outline-dark" href="{% url 'download_export_small' 'accommodation' 'full' %}">Tải CSV</a>
+    </div>
+
+  {% elif title == "Destination" %}
+    <a class="btn btn-primary" href="{% url 'upload_destination' %}">Upload {{ title }}</a>
+    <a class="btn btn-success" href="{% url 'create_destination' %}">Tạo {{ title }}</a>
+    <a class="btn btn-outline-info" href="{% url 'destination_dashboard' %}">{{ title }} Chart</a>
+    <div class="btn-group">
+      {% comment %} <a class="btn btn-outline-secondary" href="{% url 'download_export_small' 'destination' 'fast' %}">Tải FAST</a> {% endcomment %}
+      <a class="btn btn-outline-dark" href="{% url 'download_export_small' 'destination' 'full' %}">Tải CSV</a>
+    
+    </div>
+
+  {% elif title == "Employee" %}
+    <a class="btn btn-primary" href="{% url 'upload_employee' %}">Upload {{ title }}</a>
+    <a class="btn btn-success" href="{% url 'create_employee' %}">Tạo {{ title }}</a>
+    <a class="btn btn-outline-info" href="{% url 'employee_dashboard' %}">{{ title }} Chart</a>
+    <div class="btn-group">
+      {% comment %} <a class="btn btn-outline-secondary" href="{% url 'download_export_small' 'employee' 'fast' %}">Tải FAST</a> {% endcomment %}
+      <a class="btn btn-outline-dark" href="{% url 'download_export_small' 'employee' 'full' %}">Tải CSV</a>
+    </div>
+
+  {% elif title == "TourConsultation" %}
+    <a class="btn btn-success" href="{% url 'create_consultation' %}">Tạo Consultation</a>
+    <a class="btn btn-outline-info" href="{% url 'tourconsultation_dashboard' %}">{{ title }} Chart</a>
+    
+    <form action="{% url 'export_consultations_now' %}" method="post" class="d-inline">
+      {% csrf_token %}
+      <button class="btn btn-outline-primary">Export Google Sheets</button>
+    </form>
+
+    <a class="btn btn-outline-secondary" href="{% url 'import_consultations_from_gsheet' %}">
+      Upload
+    </a>
+
+    {# Dropdown tải theo tháng (danh sách động) #}
+    <div class="btn-group">
+      <button type="button" class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        Tải theo tháng
+      </button>
+      <ul class="dropdown-menu">
+        {% if consultation_months %}
+          {% for ym in consultation_months %}
+            <li><a class="dropdown-item" href="{% url 'download_export_consultation_month' ym %}">{{ ym }}</a></li>
+          {% endfor %}
+        {% else %}
+          <li><span class="dropdown-item-text text-muted">Chưa có file tháng. Hãy build trước.</span></li>
+        {% endif %}
+      </ul>
+    </div>
+
+  {% elif title == "Tourist" %}
+    {# Tourist rất lớn: hiển thị danh sách part động #}
+    <div class="btn-group">
+      <a class="btn btn-success" href="{% url 'create_tourist' %}">Tạo Tourist</a>
+      <a class="btn btn-primary" href="{% url 'create_tourist' %}">Upload</a>
+      <a class="btn btn-outline-info" href="{% url 'tourist_dashboard' %}">{{ title }} Chart</a>
+      <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        Tải theo part (.csv.gz)
+      </button>
+      <ul class="dropdown-menu">
+        {% if tourist_parts %}
+          {% for part in tourist_parts %}
+            <li><a class="dropdown-item" href="{% url 'download_export_tourist_chunk' part %}">{{ part }}</a></li>
+          {% endfor %}
+        {% else %}
+          <li><span class="dropdown-item-text text-muted">Chưa có part nào. Hãy build tourist chunked.</span></li>
+        {% endif %}
+      </ul>
+    </div>
+    {# (Tuỳ chọn) Nếu có file zip tổng #}
+    {% if tourist_zip_available %}
+      <a class="btn btn-outline-dark" href="{% url 'download_export_tourist_zip' %}">Tải tất cả (.zip)</a>
+    {% endif %}
+
+  {% endif %}
+
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm table-striped table-hover">
+      <thead class="table-dark">
+  <tr>
+    {% for field, label in columns %}
+      <th>{{ label }}</th>
+    {% endfor %}
+  </tr>
+</thead>
+<tbody>
+  {% for row in page_obj.object_list %}
+    <tr>
+      {% for field, label in columns %}
+        <td>{{ row|attr:field }}</td>
+      {% endfor %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="{{ columns|length }}">Không có dữ liệu.</td></tr>
+  {% endfor %}
+</tbody>
+
+  </table>
+</div>
+
+<nav aria-label="pagination">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">«</a></li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">»</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}

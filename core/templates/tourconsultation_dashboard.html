@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 text-dark fw-bold">{{ title }}</h2>
+</div>
+
+<!-- 🧭 Header thống kê -->
+<div class="row mb-5">
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Chi phí trung bình (Budget)</h6>
+        <h3 class="value fw-bold text-success display-6" id="card-avg-budget">0</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Tháng có lượt tư vấn nhiều nhất</h6>
+        <h3 class="value fw-bold text-primary display-6" id="card-top-month">-</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-12 mb-3">
+    <div class="card text-center h-100 shadow-sm border-0">
+      <div class="card-body py-4">
+        <h6 class="text-muted fw-normal mb-2">Tỷ lệ tư vấn thành công (%)</h6>
+        <h3 class="value fw-bold text-warning display-6" id="card-success-rate">0%</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="mb-4">
+
+<!-- 📊 Charts Section -->
+<div class="row g-4">
+  <div class="col-lg-6 col-md-12">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title mb-3 fw-semibold text-dark text-center">Điểm đến phổ biến</h5>
+        <div id="chart-popular-destination" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 col-md-12">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title mb-3 fw-semibold text-dark text-center">Trạng thái tư vấn</h5>
+        <div id="chart-consultation-status" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 col-md-12">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title mb-3 fw-semibold text-dark text-center">Xu hướng tư vấn theo thời gian</h5>
+        <div id="chart-consultation-trend" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 col-md-12">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <h5 class="card-title mb-3 fw-semibold text-dark text-center">Phân bố chi phí theo số người</h5>
+        <div id="chart-cost-people" style="width:100%; height:400px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip" style="
+  position:absolute;pointer-events:none;background:#111;color:#fff;
+  padding:6px 8px;border-radius:6px;font-size:12px;opacity:0;
+  transition:opacity .15s;">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<!-- Các file D3 riêng -->
+<script src="{% static 'js\consulutance\popular_destination_chart.js' %}"></script>
+<script src="{% static 'js\consulutance\consultation_status_chart.js' %}"></script>
+<script src="{% static 'js\consulutance\consultation_trend_chart.js' %}"></script>
+<script src="{% static 'js\consulutance\cost_distribution_people_chart.js' %}"></script>
+
+<script>
+  // 📊 Gọi các hàm render chart
+  renderPopularDestinationChart({
+    apiUrl: "{% url 'popular_destinations_summary' %}",
+    mountId: "chart-popular-destination",
+    width: document.getElementById('chart-popular-destination').clientWidth,
+    height: 400
+  });
+
+  renderConsultationStatusChart({
+    apiUrl: "{% url 'consultation_status_summary' %}",
+    mountId: "chart-consultation-status",
+    width: document.getElementById('chart-consultation-status').clientWidth,
+    height: 400
+  });
+
+  renderConsultationTrendChart({
+    apiUrl: "{% url 'consultation_trend_summary' %}",
+    mountId: "chart-consultation-trend",
+    width: document.getElementById('chart-consultation-trend').clientWidth,
+    height: 400
+  });
+
+  renderCostDistributionPeopleChart({
+    apiUrl: "{% url 'cost_distribution_by_people' %}",
+    mountId: "chart-cost-people",
+    width: document.getElementById('chart-cost-people').clientWidth,
+    height: 400
+  });
+
+  // 🧮 Fetch dữ liệu cho header cards
+  fetch("{% url 'consultation_summary' %}")
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("card-avg-budget").textContent = data.avg_budget?.toLocaleString('vi-VN') + "₫" || "0";
+      document.getElementById("card-top-month").textContent = data.top_month || "-";
+      document.getElementById("card-success-rate").textContent = (data.success_rate || 0) + "%";
+    })
+    .catch(err => console.error("Error loading summary:", err));
+</script>
+{% endblock %}
